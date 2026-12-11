@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f0eb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="The Soft Edit">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><title>Budget · The Soft Edit</title>
+<link rel="stylesheet" href="styles.css">
+</head><body><div class="app">
+<header class="top"><div><div class="eyebrow">MONEY, WITH INTENTION</div><div class="brand">the soft <em>budget.</em></div></div><div class="date" id="date"></div></header>
+
+<div class="card progresscard">
+  <div class="statgrid">
+    <div class="stat" style="background:#fffaf6"><small>Spent today</small><strong id="spentToday">₹0</strong></div>
+    <div class="stat" style="background:#fffaf6"><small id="monthLabel">Spent this month</small><strong id="spentMonth">₹0</strong></div>
+  </div>
+  <div id="budgetWrap" style="display:none"><div class="progressline"><span id="budgetBar" style="width:0%"></span></div><div class="progressmeta"><span id="budgetPercent"></span><span id="budgetLeft"></span></div></div>
+  <button class="linkbtn" onclick="toggleBudgetForm()" id="budgetToggle">Set a monthly budget</button>
+  <div id="budgetForm" style="display:none"><label>MONTHLY BUDGET (₹, OPTIONAL)</label><input id="income" type="number" min="0" inputmode="decimal" placeholder="e.g. 30000"><button class="secondary" style="width:100%" onclick="saveIncome()">Save budget</button></div>
+</div>
+
+<div class="card" id="formCard">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3 id="formTitle" style="font:normal 19px Georgia,serif;margin:0 0 12px">Log an expense</h3><button class="mutedbtn" id="cancelEdit" style="display:none" onclick="resetForm()">Cancel</button></div>
+  <label>AMOUNT (₹)</label><input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+  <label>NOTE</label><input id="note" placeholder="e.g. Coffee with Aisha, groceries, metro card" maxlength="140">
+  <div class="formrow"><div><label>DATE</label><input id="expDate" type="date"></div><div><label>TIME</label><input id="expTime" type="time"></div></div>
+  <button class="primary" id="saveBtn" onclick="saveExpense()">Log expense ✧</button>
+</div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="font:normal 19px Georgia,serif;margin:0">Your expenses</h3><select id="month" style="width:auto;margin:0;padding:8px" onchange="render()"></select></div>
+  <div id="list" style="margin-top:6px"></div>
+</div>
+</div>
+
+<nav class="nav"><div class="navinner"><button onclick="go('home')"><b>⌂</b>Today</button><button onclick="go('goals')"><b>♡</b>Dreams</button><button class="active"><b>＄</b>Budget</button><button onclick="go('week')"><b>▦</b>Journal</button><button onclick="go('settings')"><b>⚙</b>Settings</button></div></nav><div class="toast" id="toast"></div>
+
+<script src="store.js"></script>
+<script>
+let data = loadData(), editingId = null;
+const $ = id => document.getElementById(id);
+function go(tab) { location.href = './' + (tab === 'home' ? '' : '#' + tab); }
+function persist() { saveData(data); }
+
+function nowFill() { const n = new Date(); $('expDate').value = dateKey(n); $('expTime').value = timeKey(n); }
+
+function resetForm() {
+  editingId = null;
+  $('amount').value = ''; $('note').value = ''; nowFill();
+  $('formTitle').textContent = 'Log an expense'; $('saveBtn').textContent = 'Log expense ✧'; $('cancelEdit').style.display = 'none';
+}
+
+function saveExpense() {
+  const amount = +$('amount').value, note = $('note').value.trim();
+  if (!(amount > 0)) { toast('Add an amount first'); return; }
+  const entry = { amount, note, name: note, date: $('expDate').value || today(), time: $('expTime').value || '' };
+  data = loadData();
+  const old = data.expenses.find(x => x.id === editingId);
+  if (old) Object.assign(old, entry); else data.expenses.push({ id: uid('exp'), category: 'Other', ...entry });
+  persist();
+  const msg = old ? 'Expense updated' : 'Expense logged ✧';
+  // Jump the list to the month of the entry so it's visible.
+  ensureMonth(entry.date.slice(0, 7)); $('month').value = entry.date.slice(0, 7);
+  resetForm(); render(); toast(msg);
+}
+
+function editExpense(id) {
+  const x = data.expenses.find(e => e.id === id); if (!x) return;
+  editingId = id;
+  $('amount').value = x.amount; $('note').value = x.note || ''; $('expDate').value = x.date; $('expTime').value = x.time || '';
+  $('formTitle').textContent = 'Edit expense'; $('saveBtn').textContent = 'Save changes ✧'; $('cancelEdit').style.display = 'inline-block';
+  $('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('amount').focus();
+}
+
+function deleteExpense(id) {
+  if (!confirm('Remove this expense?')) return;
+  data = loadData(); data.expenses = data.expenses.filter(x => x.id !== id); persist();
+  if (editingId === id) resetForm();
+  render(); toast('Expense removed');
+}
+
+function toggleBudgetForm() { const f = $('budgetForm'); f.style.display = f.style.display === 'none' ? 'block' : 'none'; $('income').value = data.income || ''; }
+function saveIncome() { data = loadData(); data.income = +$('income').value || 0; persist(); $('budgetForm').style.display = 'none'; render(); toast(data.income ? 'Monthly budget saved' : 'Monthly budget cleared'); }
+
+function ensureMonth(v) {
+  const sel = $('month');
+  if ([...sel.options].some(o => o.value === v)) return;
+  const [Y, M] = v.split('-').map(Number);
+  sel.add(new Option(new Date(Y, M - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }), v));
+  [...sel.options].sort((a, b) => b.value.localeCompare(a.value)).forEach(o => sel.appendChild(o));
+}
+
+function buildMonths() {
+  const sel = $('month'), now = new Date();
+  for (let i = 0; i < 12; i++) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); ensureMonth(dateKey(d).slice(0, 7)); }
+  data.expenses.forEach(x => x.date && ensureMonth(x.date.slice(0, 7)));
+  sel.value = today().slice(0, 7);
+}
+
+function render() {
+  const month = $('month').value || today().slice(0, 7), t = today();
+  const rows = data.expenses.filter(x => (x.date || '').startsWith(month))
+    .sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')));
+  const monthSum = rows.reduce((s, x) => s + (+x.amount || 0), 0);
+  const todaySum = data.expenses.filter(x => x.date === t).reduce((s, x) => s + (+x.amount || 0), 0);
+  $('spentToday').textContent = fmt(todaySum);
+  $('spentMonth').textContent = fmt(monthSum);
+  $('monthLabel').textContent = month === t.slice(0, 7) ? 'Spent this month' : 'Spent in ' + $('month').selectedOptions[0]?.text;
+  const inc = +data.income || 0;
+  $('budgetWrap').style.display = inc ? 'block' : 'none';
+  $('budgetToggle').textContent = inc ? 'Monthly budget: ' + fmt(inc) + ' · change' : 'Set a monthly budget';
+  if (inc) {
+    const pct = Math.round(monthSum / inc * 100), left = inc - monthSum;
+    $('budgetBar').style.width = Math.min(100, pct) + '%';
+    $('budgetPercent').textContent = pct + '% of budget used';
+    $('budgetLeft').textContent = left >= 0 ? fmt(left) + ' left' : fmt(-left) + ' over';
+    $('budgetLeft').style.color = left < 0 ? '#a65f65' : '';
+  }
+  if (!rows.length) { $('list').innerHTML = '<p class="sub">Nothing logged for this month yet. Your first entry will appear here.</p>'; return; }
+  const byDay = {};
+  rows.forEach(x => (byDay[x.date] = byDay[x.date] || []).push(x));
+  $('list').innerHTML = Object.keys(byDay).map(day => {
+    const items = byDay[day], total = items.reduce((s, x) => s + (+x.amount || 0), 0);
+    return `<div class="dayhead"><span>${esc(prettyDate(day).toUpperCase())}</span><span>${fmt(total)}</span></div>` + items.map(x => `
+      <div class="expense"><div style="min-width:0;flex:1"><div style="font:normal 15px Georgia,serif;overflow-wrap:anywhere">${esc(x.note || x.name || 'Expense')}</div>
+      <div class="tiny">${x.time ? esc(prettyTime(x.time)) : 'No time set'}</div></div>
+      <div style="text-align:right;white-space:nowrap"><strong class="amount" style="font-size:17px">${fmt(x.amount)}</strong><br>
+      <button class="mutedbtn" onclick="editExpense('${esc(x.id)}')">Edit</button><button class="mutedbtn" onclick="deleteExpense('${esc(x.id)}')">Remove</button></div></div>`).join('');
+  }).join('');
+}
+
+// Keep in sync if the main app is open in another tab.
+window.addEventListener('storage', e => { if (e.key === STORE_KEY) { data = loadData(); render(); } });
+
+$('date').innerHTML = new Date().toLocaleDateString(undefined, { weekday: 'long' }) + '<br>' + new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+if (data.expenses.some(x => !x.id)) { data.expenses.forEach(x => { if (!x.id) x.id = uid('exp'); }); persist(); }
+buildMonths(); resetForm(); render(); registerSW();
+</script>
+</body></html>
