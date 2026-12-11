@@ -1,175 +1,227 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f0eb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="The Soft Edit">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f0eb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="The Soft Edit">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><title>The Soft Edit</title>
-<link rel="stylesheet" href="styles.css">
-</head><body><div class="app">
-<header class="top"><div><div class="eyebrow">A LITTLE LIFE, INTENTIONALLY DESIGNED</div><div class="brand">the soft <em>edit.</em></div></div><div class="date" id="date"></div></header>
-
-<section id="home" class="view active"><div class="card cover"><img alt="Soft neutral floral editorial moodboard" src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1100&q=85"><div class="covertext"><div class="eyebrow">YOUR NEXT CHAPTER</div><h1>Make a life<br>you love living.</h1><p>Little rituals. Big dreams. Room to bloom.</p></div></div>
-<div class="card progresscard"><div class="eyebrow">TODAY, AT YOUR OWN PACE</div><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:22px">A little closer ✧</h2><span class="script" id="percent">0%</span></div><div class="progressline"><span id="bar" style="width:0%"></span></div><div class="progressmeta"><span id="progressText">0 of 0 little promises kept</span><span>ONE DAY AT A TIME</span></div></div>
-<div class="sectionhead"><div><div class="eyebrow">YOUR DAILY PAGES</div><h2>Today's little list</h2></div><button class="pill" onclick="refreshPlan()">Refresh ↻</button></div><div class="card"><div id="tasks"></div><button class="secondary" style="width:100%;margin-top:12px" onclick="openTaskForm()">＋ Add my own task</button></div>
-<div class="sectionhead"><div><div class="eyebrow">ON YOUR CALENDAR</div><h2>Your own tasks</h2></div><div class="row2" style="flex:none"><button class="pill" id="showUpcoming" onclick="setTaskRange('upcoming')">Upcoming</button><button class="pill" id="showEarlier" onclick="setTaskRange('earlier')" style="background:transparent">Earlier</button></div></div><div class="card"><div id="myTasks"></div></div>
-<div class="sectionhead"><div><div class="eyebrow">THE BIG PICTURE</div><h2>Dream in six chapters</h2></div><span class="script">save room for wonder</span></div><div class="grid" id="pillars"></div><div class="quote">“She remembered who she was,<br>and the story changed.”</div></section>
-
-<section id="goals" class="view"><div class="sectionhead"><div><div class="eyebrow">PLANT A SEED</div><h2>Your bigger picture</h2></div></div><div class="card"><div class="sub">Give a dream a name, then choose the next tiny action that brings it closer.</div><label>THE DREAM</label><input id="goalTitle" placeholder="e.g. Submit my research paper"><div class="formrow"><div><label>LIFE CHAPTER</label><select id="goalArea"><option>Academic / PhD</option><option>Career / money</option><option>Fitness / health</option><option>Personal growth</option><option>Relationships / spirituality</option><option>Travel / lifestyle</option></select></div><div><label>BY WHEN?</label><input id="goalDate" type="date"></div></div><label>THE NEXT LITTLE STEP</label><input id="goalAction" placeholder="e.g. Run the next experiment"><button class="primary" onclick="addGoal()">Save this dream ✧</button></div>
-<div class="sectionhead"><div><div class="eyebrow">TASKS THAT BUILD A DREAM</div><h2>Your dreams</h2></div></div><div class="card" id="goalList"></div></section>
-
-<section id="week" class="view"><div class="sectionhead"><div><div class="eyebrow">A SOFTER RESET</div><h2>This week's intentions</h2></div></div><div class="card"><p class="sub">A week is not a test. It is a chance to gently return to what matters.</p><div id="weekList"></div></div><div class="card"><h3 style="font:normal 20px Georgia,serif">A note to myself</h3><p class="sub">What felt lovely? What would I like to make space for?</p><label>WHAT AM I PROUD OF?</label><textarea id="proud" rows="3" placeholder="The small wins, the brave moments..."></textarea><label>WHAT NEEDS MORE SPACE NEXT WEEK?</label><textarea id="nextWeek" rows="3" placeholder="A little more rest, focus, joy..."></textarea><button class="primary" onclick="saveReflection()">Keep this note</button></div></section>
-
-<section id="settings" class="view"><div class="sectionhead"><div><div class="eyebrow">MAKE IT YOURS</div><h2>Your preferences</h2></div></div><div class="card"><h3 style="font:normal 19px Georgia,serif">How much time feels realistic?</h3><p class="sub">We'll keep suggested daily tasks within this time budget.</p><select id="available" onchange="saveSettings()"><option value="60">About 1 hour</option><option value="90" selected>About 1.5 hours</option><option value="120">About 2 hours</option><option value="180">3+ hours</option></select><h3 style="font:normal 19px Georgia,serif;margin-top:10px">Your pace</h3><select id="style" onchange="saveSettings()"><option value="balanced">Balanced — a little across life</option><option value="focus">Focused — fewer, deeper priorities</option><option value="gentle">Gentle — a lighter daily list</option></select></div>
-<div class="card"><h3 style="font:normal 19px Georgia,serif">Google Calendar</h3><p class="sub">Two-way sync with your primary Google Calendar. Your own tasks are added as events, and events from Google appear as tasks. Edits, completions and deletions flow both ways. While connected, the app syncs automatically every few minutes and whenever you make a change.</p>
-<div id="calendarStatus" class="hint"></div>
-<button class="primary" id="connectBtn" style="margin-top:12px" onclick="connectGoogle()">Connect Google Calendar</button><button class="secondary" id="syncBtn" style="width:100%;margin-top:8px" onclick="syncNow()">Sync now ↻</button><button class="mutedbtn" id="disconnectBtn" onclick="disconnectGoogle()">Disconnect Google account</button>
-<details style="margin-top:12px"><summary class="tiny" style="cursor:pointer">Google OAuth Client ID setup</summary>
-<label style="display:block;margin-top:10px">GOOGLE OAUTH WEB CLIENT ID</label><input id="googleClientId" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"><button class="secondary" style="width:100%" onclick="saveClientId()">Save Client ID</button>
-<p class="tiny">In Google Cloud Console: create a project, enable the Google Calendar API, set up the OAuth consent screen (add yourself as a test user), then create an OAuth Client ID of type “Web application”. Add <strong id="originHint"></strong> as an authorised JavaScript origin and paste the Client ID above.</p><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" style="font-size:11px;color:#986b75">Open Google Cloud Console ↗</a></details></div>
-<div class="card"><h3 style="font:normal 19px Georgia,serif">Your little corner of the internet</h3><p class="sub">Your goals, tasks, expenses and reflections are stored in this browser on this device. Calendar data is shared with Google only after you connect and authorise it.</p><button class="secondary" onclick="exportData()">Export my data</button> <button class="secondary" onclick="importData()">Import backup</button> <input id="importFile" type="file" accept="application/json" hidden onchange="handleImport(event)"><button class="secondary danger" onclick="resetAll()">Reset app data</button></div></section>
-</div>
-
-<nav class="nav"><div class="navinner"><button class="active" data-tab="home" onclick="tab('home')"><b>⌂</b>Today</button><button data-tab="goals" onclick="tab('goals')"><b>♡</b>Dreams</button><button onclick="location.href='budget.html'"><b>＄</b>Budget</button><button data-tab="week" onclick="tab('week')"><b>▦</b>Journal</button><button data-tab="settings" onclick="tab('settings')"><b>⚙</b>Settings</button></div></nav><div class="toast" id="toast"></div>
-
-<div id="taskModal" style="display:none;position:fixed;inset:0;background:#33282477;z-index:20;padding:20px;overflow:auto"><div class="card" style="max-width:500px;margin:8vh auto"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="taskModalTitle">Add a task</h2><button class="mutedbtn" onclick="closeTaskForm()">✕</button></div>
-<label>TASK</label><input id="taskTitle" placeholder="What would you like to do?">
-<div class="formrow"><div><label>DATE</label><input id="taskDate" type="date"></div><div><label>START TIME</label><input id="taskTime" type="time"></div></div>
-<label style="display:flex;align-items:center;gap:6px;margin:-4px 0 12px"><input id="taskAllDay" type="checkbox" style="width:auto;margin:0" onchange="toggleAllDay()"> ALL DAY (NO SET TIME)</label>
-<div class="formrow"><div><label>DURATION (MIN)</label><input id="taskDuration" type="number" min="5" step="5" value="30"></div><div><label>LIFE CHAPTER</label><select id="taskArea"><option>Academic / PhD</option><option>Career / money</option><option>Fitness / health</option><option>Personal growth</option><option>Relationships / spirituality</option><option>Travel / lifestyle</option><option>Personal</option></select></div></div>
-<label>PART OF A DREAM</label><select id="taskGoal" onchange="goalPicked()"></select>
-<label>NOTES (OPTIONAL)</label><textarea id="taskNotes" rows="2" placeholder="A little detail..."></textarea>
-<button class="primary" onclick="saveTask()">Save task ✧</button><button class="mutedbtn danger" id="taskDeleteBtn" style="width:100%;margin-top:8px;display:none" onclick="deleteFromModal()">Delete this task</button></div></div>
-
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="store.js"></script>
+<style>
+:root{--bg:#f6f0eb;--paper:#fffdf9;--ink:#403735;--mut:#9a8981;--rose:#b77f86;--line:#eee4dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Avenir Next",sans-serif;padding:env(safe-area-inset-top) 0 calc(86px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.app{max-width:680px;margin:auto;padding:18px 16px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 2px 14px}
+.brand{font:29px Georgia,serif;letter-spacing:-.8px}.brand em{color:var(--rose)}
+.date{text-align:right;font:italic 12px/1.5 Georgia,serif;color:var(--mut)}
+h2{font:23px Georgia,serif;margin:0}h3{font:17px Georgia,serif;margin:4px 0}
+.eyebrow{font-size:9px;letter-spacing:2px;color:var(--mut);font-weight:700}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 10px 30px #624a3b0b}
+.head{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px;gap:10px}
+.sub,.tiny{font-size:11px;color:var(--mut);line-height:1.5}
+.primary{border:0;border-radius:30px;background:#a97782;color:#fff;padding:13px;font-weight:650;width:100%;margin-top:8px}
+.pill{border:0;border-radius:30px;padding:9px 14px;background:#eadbd7;color:#795c5e;font-size:12px;font-weight:700}
+.ghost{border:0;background:none;color:#9b8580;font-size:12px;padding:6px}.danger{color:#a65f65}
+.sec{border:1px solid var(--line);border-radius:18px;background:#fffdfa;padding:10px 14px;font-size:12px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fffdfa;margin:5px 0 10px;font-size:16px}
+label{font-size:10px;letter-spacing:1px;color:var(--mut);font-weight:700}.ck{display:flex;gap:8px;align-items:center;margin:4px 0 10px}.ck input{width:auto;margin:0}
+.row{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.grow{flex:1;min-width:0}
+.chk{width:24px;height:24px;flex:none;border:1px solid #cbb9b1;border-radius:50%;background:#fff;color:#fff;font-size:13px}.chk.on{background:var(--rose);border-color:var(--rose)}
+.done .nm{text-decoration:line-through;color:#aaa}.nm{font:16px Georgia,serif;overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:9px;letter-spacing:1px;font-weight:700;background:#e9e2eb;color:#6f5f74;border-radius:20px;padding:3px 8px;margin-top:4px}
+.bar{height:5px;background:#eadfd8;border-radius:9px;overflow:hidden;margin:8px 0 3px}.bar i{display:block;height:100%;background:var(--rose)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal b{font-size:10px;color:var(--mut)}
+.day{border:0;background:#f6eee9;border-radius:12px;padding:8px 0 2px;min-height:46px;font:14px Georgia,serif}.day span{display:block;font-size:10px;color:var(--rose);height:13px}
+.day.now{outline:1px solid var(--rose)}.day.sel{background:var(--rose);color:#fff}.day.sel span{color:#fff}
+.dh{font-size:9px;letter-spacing:1.6px;font-weight:700;color:var(--mut);margin:14px 0 2px;display:flex;justify-content:space-between}
+.mood{display:flex;justify-content:space-between;margin:8px 0}.mood button{font-size:26px;border:0;background:none;border-radius:50%;padding:4px 8px;opacity:.45}.mood .on{opacity:1;background:#f0dfdc}
+.leg{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0}.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fffdf9ee;backdrop-filter:blur(18px);border-top:1px solid var(--line);z-index:5}
+.nav button{border:0;background:none;color:#9a8d88;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px}.nav b{font-size:19px;font-weight:400}.nav .on{color:#986b75}
+#modal{display:none;position:fixed;inset:0;background:#33282477;z-index:20;padding:16px;overflow:auto}#modal .card{max-width:480px;margin:6vh auto}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#443c3b;color:#fff;padding:10px 15px;border-radius:20px;font-size:12px;display:none;z-index:30}
+</style></head><body>
+<div class="app"><header class="top"><div><div class="eyebrow">A LITTLE LIFE, INTENTIONALLY DESIGNED</div><div class="brand">the soft <em>edit.</em></div></div><div class="date" id="date"></div></header><main id="app"></main></div>
+<nav class="nav" id="nav"></nav><div id="toast"></div>
+<div id="modal" onclick="if(event.target===this)closeM()"><div class="card"><div class="mh"><h2 id="mt"></h2><button class="ghost" onclick="closeM()">✕</button></div><div id="mb"></div><button class="primary" onclick="fSave()">Save ✧</button><button class="ghost danger" id="md" style="width:100%;margin-top:6px" onclick="fDel()">Delete</button></div></div>
 <script>
-const areas=[{name:'Academic / PhD',emoji:'🎓',desc:'Research, papers & applications',cls:'g1'},{name:'Career / money',emoji:'💻',desc:'Meaningful work & financial ease',cls:'g2'},{name:'Fitness / health',emoji:'🌿',desc:'Movement, nourishment & rest',cls:'g3'},{name:'Personal growth',emoji:'📖',desc:'Reading, learning & reflection',cls:'g4'},{name:'Relationships / spirituality',emoji:'🤍',desc:'Connection, gratitude & faith',cls:'g5'},{name:'Travel / lifestyle',emoji:'✈️',desc:'Experiences, hobbies & joy',cls:'g6'}];
-const defaults=[{area:0,name:'Move one research milestone forward',desc:'Experiments, writing or reading for your paper',mins:35},{area:1,name:'Take one career or money step',desc:'A job-search action, skill practice or money check-in',mins:15},{area:2,name:'Move your body',desc:'A run, walk, mobility or strength session',mins:25},{area:3,name:'Make space to learn or reflect',desc:'Read, journal or practise a useful skill',mins:10},{area:4,name:'Connect with what matters',desc:'Quality time, a thoughtful message or spiritual practice',mins:10},{area:5,name:'Make room for joy',desc:'Save an idea for a trip, hobby or experience',mins:5}];
-const $=id=>document.getElementById(id);
-let data=loadData();data.hiddenSuggestions=data.hiddenSuggestions||{};
-let editingTaskId=null,editingSuggestion=null,todayPlan=[],taskRange='upcoming';
+const KEY='dreamlife-v2',$=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),tk=d=>pad(d.getHours())+':'+pad(d.getMinutes()),today=()=>dk(new Date());
+const fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2}),uid=p=>p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dparse=k=>{const[Y,M,D]=k.split('-').map(Number);return new Date(Y,M-1,D)};
+const pretty=k=>k===today()?'Today':dparse(k).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+const ptime=t=>{if(!t)return'All day';const[h,m]=t.split(':').map(Number);return new Date(2e3,0,1,h,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const AREAS=['Academic / PhD','Career / money','Fitness / health','Personal growth','Relationships','Travel / lifestyle','Other'];
+const PAL=['#c98f97','#9db3a0','#d9b878','#a99bb8','#8fb0b5','#d9a58a','#b5a59c','#c4c58f'];
+let tt;function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2400)}
 
-// The budget page owns expenses; never overwrite its latest copy from here.
-function save(){const fresh=loadData();data.expenses=fresh.expenses;data.income=fresh.income;saveData(data)}
-window.addEventListener('storage',e=>{if(e.key===STORE_KEY){const fresh=loadData();data.expenses=fresh.expenses;data.income=fresh.income}});
+function load(){let d;try{d=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('dreamlife-v1')||'{}')}catch{}
+ if(!d||typeof d!=='object'||Array.isArray(d))d={};
+ d.goals=d.goals||[];d.tasks=d.tasks||[];d.expenses=d.expenses||[];d.journal=d.journal||{};d.incomes=d.incomes||{};d.income=+d.income||0;
+ d.deletedCalendarIds=d.deletedCalendarIds||[];d.gcal=d.gcal||{};d.cats=d.cats||['Food','Transport','Shopping','Bills','Fun','Health','Other'];
+ d.goals.forEach(g=>{g.id=g.id||uid('goal')});d.tasks.forEach(t=>{t.id=t.id||uid('task')});
+ d.expenses.forEach(x=>{x.id=x.id||uid('exp');x.category=x.category||'Other';if(x.note==null)x.note=x.name||'';if(!d.cats.includes(x.category))d.cats.push(x.category)});
+ return d}
+let D=load();const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{toast('Could not save — storage may be full')}};
+const touch=t=>{t.dirty=true;t.updatedAt=Date.now();persist();sched()};
+let T='goals',calY=new Date().getFullYear(),calM=new Date().getMonth(),sel=today(),bM=today().slice(0,7),jD=today();
 
-function tab(id){if(!$(id))id='home';document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav button[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='goals')renderGoals();if(id==='week')renderWeek();if(id==='settings')updateCalendarStatus();if(id==='home')refreshAll();history.replaceState(null,'',id==='home'?location.pathname:'#'+id);window.scrollTo(0,0)}
+/* ---------- generic form modal ---------- */
+let fSave=()=>{},fDel=()=>{};
+function closeM(){$('modal').style.display='none'}
+function form(title,fields,onSave,onDel){$('mt').textContent=title;
+ $('mb').innerHTML=fields.map(f=>{const v=f.v??'',id='f_'+f.id;let i;
+  if(f.t==='select'){const o=f.o.map(x=>Array.isArray(x)?x:[x,x]);if(v!==''&&!o.some(x=>x[0]===v))o.push([v,v]);i=`<select id="${id}">${o.map(x=>`<option value="${esc(x[0])}"${x[0]===v?' selected':''}>${esc(x[1])}</option>`).join('')}</select>`}
+  else if(f.t==='area')i=`<textarea id="${id}" rows="3">${esc(v)}</textarea>`;
+  else if(f.t==='check')return`<label class="ck"><input type="checkbox" id="${id}"${v?' checked':''}> ${f.l}</label>`;
+  else i=`<input id="${id}" type="${f.t||'text'}" value="${esc(v)}" placeholder="${esc(f.p||'')}"${f.t==='number'?' step="any" inputmode="decimal"':''}>`;
+  return`<label>${f.l}</label>${i}`}).join('');
+ $('md').style.display=onDel?'block':'none';
+ fSave=()=>{const r={};fields.forEach(f=>{const e=$('f_'+f.id);r[f.id]=f.t==='check'?e.checked:f.t==='number'?(e.value===''?'':+e.value):e.value.trim()});if(onSave(r)!==false)closeM()};
+ fDel=()=>{if(confirm('Delete this?')){closeM();onDel()}};
+ $('modal').style.display='block'}
 
-/* ---------- Today's plan ---------- */
-function plan(){let items=defaults.map(x=>({...x}));data.goals.filter(x=>x.action).slice(0,3).forEach((g,i)=>{let a=areas.findIndex(x=>x.name===g.area);items[a>=0?a:i%6]={area:a>=0?a:i%6,name:g.action,desc:'A small step towards: '+g.title,mins:20,goalId:g.id}});if(data.settings.style==='gentle')items=items.filter((x,i)=>[0,2,3,4].includes(i));if(data.settings.style==='focus')items=items.filter((x,i)=>[0,1,2].includes(i));let total=items.reduce((s,x)=>s+x.mins,0),max=+data.settings.available||90;while(total>max&&items.length>3)total-=items.pop().mins;const hidden=data.hiddenSuggestions[today()]||[];return items.map((x,i)=>({id:'suggested-'+today()+'-'+i,title:x.name,notes:x.desc,mins:x.mins,area:areas[x.area]?.name||'Personal',goalId:x.goalId||null,date:today(),time:'',custom:false})).filter(x=>!hidden.includes(x.id))}
-const byTime=(a,b)=>(a.date+(a.time||'00:00')).localeCompare(b.date+(b.time||'00:00'));
-function buildToday(){for(const k in data.hiddenSuggestions)if(k!==today())delete data.hiddenSuggestions[k];todayPlan=[...plan(),...data.tasks.filter(t=>t.date===today()).sort(byTime)]}
-function refreshPlan(){buildToday();renderTasks();toast('A fresh page for today ✧')}
-function sugDone(id){const d=data.completed[today()]||[];return d.includes(id)||d.includes(+id.split('-').pop())}
-function isDone(t){return t.custom?!!t.done:sugDone(t.id)}
-function findTask(id){return data.tasks.find(x=>x.id===id)||todayPlan.find(x=>x.id===id)}
+/* ---------- goals ---------- */
+const head=(eb,t,btn,fn)=>`<div class="head"><div><div class="eyebrow">${eb}</div><h2>${t}</h2></div>${btn?`<button class="pill" onclick="${fn}">${btn}</button>`:''}</div>`;
+function goalsView(){const gs=[...D.goals].sort((a,b)=>(!!a.done-!!b.done)||(a.date||'9').localeCompare(b.date||'9'));
+ return head('PLANT A SEED','Your goals','＋ New goal','editGoal()')+(gs.map(g=>{const ts=D.tasks.filter(t=>t.goalId===g.id),dn=ts.filter(t=>t.done).length,left=g.date?Math.round((dparse(g.date)-dparse(today()))/864e5):null;
+  const when=g.date?pretty(g.date)+(g.done?'':left<0?' · '+(-left)+' days overdue':left===0?' · due today':' · '+left+' days left'):'No target date';
+  return`<div class="card ${g.done?'done':''}"><div class="row" style="border:0;padding:0;align-items:flex-start"><button class="chk ${g.done?'on':''}" onclick="goalDone('${g.id}')">${g.done?'✓':''}</button><div class="grow"><div class="eyebrow">${esc((g.area||'').toUpperCase())}</div><div class="nm">${esc(g.title)}</div><div class="tiny">${esc(when)}${g.action?' · Next: '+esc(g.action):''}</div>${g.notes?`<div class="tiny">${esc(g.notes)}</div>`:''}</div><button class="ghost" onclick="editGoal('${g.id}')">Edit</button></div>
+  ${ts.length?`<div class="bar"><i style="width:${Math.round(dn/ts.length*100)}%"></i></div><div class="tiny">${dn} of ${ts.length} calendar tasks done</div>`:''}
+  <button class="ghost" onclick="editTask(null,{goalId:'${g.id}',date:today()})">＋ Add a task for this goal</button></div>`}).join('')||'<div class="card sub">Your goals will gather here. Start with one that matters.</div>')}
+function editGoal(id){const g=D.goals.find(x=>x.id===id)||{};
+ form(id?'Edit goal':'New goal',[{id:'title',l:'Goal',v:g.title,p:'e.g. Submit my research paper'},{id:'area',t:'select',l:'Area of life',v:g.area||AREAS[0],o:AREAS},{id:'date',t:'date',l:'Achieve by',v:g.date},{id:'action',l:'Next little step',v:g.action},{id:'notes',t:'area',l:'Notes',v:g.notes},{id:'done',t:'check',l:'Achieved ✧',v:g.done}],r=>{
+  if(!r.title){toast('Give your goal a name');return false}
+  if(id)Object.assign(g,r);else D.goals.push({id:uid('goal'),...r});persist();render()},id&&(()=>{D.tasks.forEach(t=>{if(t.goalId===id){t.goalId=null;touch(t)}});D.goals=D.goals.filter(x=>x.id!==id);persist();render()}))}
+function goalDone(id){const g=D.goals.find(x=>x.id===id);g.done=!g.done;persist();render();if(g.done)toast('So proud of you ✧')}
 
-function taskRow(t,{showDate=false,goalView=false}={}){const checked=isDone(t),g=t.goalId&&data.goals.find(x=>x.id===t.goalId);let meta=[];if(showDate)meta.push(prettyDate(t.date));if(t.custom){meta.push(t.time?prettyTime(t.time)+' · '+(t.mins||30)+' min':'All day')}else meta.push((t.mins||30)+' min · suggested');if(t.googleEventId)meta.push('Google Calendar');
-return `<div class="task ${checked?'done':''}" data-id="${esc(t.id)}"><button class="check ${checked?'done':''}" onclick="toggleTask(this)" aria-label="Mark done">${checked?'✓':''}</button><div class="taskmain"><div class="tag">${esc((t.area||'Personal').toUpperCase())}</div><div class="taskname">${esc(t.title||'Untitled task')}</div>${t.notes?`<div class="taskdesc">${esc(t.notes)}</div>`:''}<div class="tiny">${esc(meta.join(' · ').toUpperCase())}</div>${g&&!goalView?`<span class="chip goalchip">♡ ${esc(g.title)}</span>`:''}</div><div class="taskactions"><button class="iconbtn" title="Edit" onclick="editTask(this)">✎</button>${goalView?`<button class="iconbtn" title="Remove from this dream" onclick="unlinkTask(this)">⊘</button>`:`<button class="iconbtn" title="${t.custom?'Delete':'Hide for today'}" onclick="removeTask(this)">×</button>`}</div></div>`}
-const rowId=el=>el.closest('[data-id]').dataset.id;
+/* ---------- calendar ---------- */
+function calView(){const off=(new Date(calY,calM,1).getDay()+6)%7,n=new Date(calY,calM+1,0).getDate();
+ let h=head('YOUR DAYS',new Date(calY,calM,1).toLocaleDateString(undefined,{month:'long',year:'numeric'}),'','')
+  .replace('</div></div>','</div></div><div><button class="ghost" onclick="calGo(-1)">‹</button><button class="ghost" onclick="calToday()">Today</button><button class="ghost" onclick="calGo(1)">›</button></div>')+'<div class="card"><div class="cal">'+'MTWTFSS'.split('').map(x=>`<b>${x}</b>`).join('');
+ for(let i=0;i<off;i++)h+='<i></i>';
+ for(let d=1;d<=n;d++){const k=calY+'-'+pad(calM+1)+'-'+pad(d),c=D.tasks.some(t=>t.date===k),g=D.goals.some(x=>x.date===k&&!x.done);
+  h+=`<button class="day${k===sel?' sel':''}${k===today()?' now':''}" onclick="sel='${k}';render()">${d}<span>${c?'•':''}${g?'♡':''}</span></button>`}
+ const ts=D.tasks.filter(t=>t.date===sel).sort((a,b)=>(a.time||'').localeCompare(b.time||'')),gl=D.goals.filter(g=>g.date===sel);
+ h+=`</div></div><div class="head"><h3>${esc(pretty(sel))}</h3><button class="pill" onclick="editTask()">＋ Add</button></div><div class="card">`
+  +gl.map(g=>`<div class="row"><span style="color:var(--rose)">♡</span><div class="grow"><div class="eyebrow">GOAL DEADLINE</div><div class="nm">${esc(g.title)}</div></div></div>`).join('')
+  +ts.map(t=>{const g=D.goals.find(x=>x.id===t.goalId);return`<div class="row ${t.done?'done':''}"><button class="chk ${t.done?'on':''}" onclick="taskDone('${t.id}')">${t.done?'✓':''}</button><div class="grow"><div class="nm">${esc(t.title)}</div><div class="tiny">${t.time?ptime(t.time)+' · '+(t.mins||30)+' min':'All day'}${t.googleEventId?' · Google':''}</div>${t.notes?`<div class="tiny">${esc(t.notes)}</div>`:''}${g?`<span class="chip">♡ ${esc(g.title)}</span>`:''}</div><button class="ghost" onclick="editTask('${t.id}')">Edit</button></div>`}).join('')
+  +(ts.length||gl.length?'':'<div class="sub">Nothing planned. A free day ✧</div>')+'</div>';return h}
+function calGo(n){const d=new Date(calY,calM+n,1);calY=d.getFullYear();calM=d.getMonth();render()}
+function calToday(){const n=new Date();calY=n.getFullYear();calM=n.getMonth();sel=today();render()}
+function taskDone(id){const t=D.tasks.find(x=>x.id===id);t.done=!t.done;touch(t);render()}
+function editTask(id,pre={}){const t=D.tasks.find(x=>x.id===id)||{date:sel,time:'',mins:30,...pre};
+ form(id?'Edit task':'New task',[{id:'title',l:'Task',v:t.title,p:'What would you like to do?'},{id:'date',t:'date',l:'Date',v:t.date},{id:'time',t:'time',l:'Time (empty = all day)',v:t.time},{id:'mins',t:'number',l:'Minutes',v:t.mins},{id:'goalId',t:'select',l:'Part of goal',v:t.goalId||'',o:[['','— none —'],...D.goals.map(g=>[g.id,g.title])]},{id:'notes',t:'area',l:'Notes',v:t.notes}],r=>{
+  if(!r.title||!r.date){toast('Add a name and a date');return false}
+  r.goalId=r.goalId||null;r.mins=Math.max(5,r.mins||30);let x=D.tasks.find(y=>y.id===id);
+  if(x)Object.assign(x,r);else{x={id:uid('task'),googleEventId:null,done:false,...r};D.tasks.push(x)}
+  touch(x);sel=r.date;const d=dparse(r.date);calY=d.getFullYear();calM=d.getMonth();render()},id&&(()=>{const x=D.tasks.find(y=>y.id===id);if(x.googleEventId&&!D.deletedCalendarIds.includes(x.googleEventId))D.deletedCalendarIds.push(x.googleEventId);D.tasks=D.tasks.filter(y=>y.id!==id);persist();render();sched()}))}
 
-function renderTasks(){const el=$('tasks');el.innerHTML=todayPlan.length?todayPlan.map(t=>taskRow(t)).join(''):'<p class="sub">Your day is open. Add a task or refresh your suggested list.</p>';const n=todayPlan.filter(isDone).length,p=Math.round(n/Math.max(todayPlan.length,1)*100);$('bar').style.width=p+'%';$('percent').textContent=p+'%';$('progressText').textContent=n+' of '+todayPlan.length+' little promises kept'}
-function setTaskRange(r){taskRange=r;$('showUpcoming').style.background=r==='upcoming'?'':'transparent';$('showEarlier').style.background=r==='earlier'?'':'transparent';renderMyTasks()}
-function renderMyTasks(){const t=today();let list=taskRange==='upcoming'?data.tasks.filter(x=>x.date>t).sort(byTime):data.tasks.filter(x=>x.date<t).sort((a,b)=>byTime(b,a));const more=list.length>40;list=list.slice(0,40);if(!list.length){$('myTasks').innerHTML=`<p class="sub">${taskRange==='upcoming'?'Nothing planned after today yet. Add a task with a future date, or connect Google Calendar.':'No earlier tasks yet.'}</p>`;return}let html='',last='';for(const x of list){if(x.date!==last){html+=`<div class="dayhead"><span>${esc(prettyDate(x.date).toUpperCase())}</span></div>`;last=x.date}html+=taskRow(x)}if(more)html+='<p class="tiny" style="margin-top:8px">Showing the first 40.</p>';$('myTasks').innerHTML=html}
-function refreshAll(){buildToday();renderTasks();renderMyTasks();if($('goals').classList.contains('active'))renderGoals()}
+/* ---------- budget ---------- */
+const catCol=c=>{const i=D.cats.indexOf(c);return i<0?'#cbb9b1':PAL[i%PAL.length]};
+function budView(){const m=bM,inc=+(D.incomes[m]??D.income)||0,rows=D.expenses.filter(x=>(x.date||'').startsWith(m)).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))),by={};
+ let spent=0;rows.forEach(x=>{const a=+x.amount||0;spent+=a;by[x.category]=(by[x.category]||0)+a});
+ const left=inc-spent,tot=Math.max(inc,spent)||1,R=70,C=2*Math.PI*R,ent=Object.entries(by).sort((a,b)=>b[1]-a[1]);let off=0;
+ const seg=ent.map(([c,v])=>{const l=v/tot*C,s=`<circle r="${R}" cx="90" cy="90" fill="none" stroke="${catCol(c)}" stroke-width="22" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"/>`;off+=l;return s}).join('');
+ const lbl=inc?(left>=0?'left to spend':'over budget'):'spent',big=inc?fmt(Math.abs(left)):fmt(spent);
+ const label=new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ let h=`<div class="head"><div><div class="eyebrow">MONEY, WITH INTENTION</div><h2>${label}</h2></div><div><button class="ghost" onclick="bGo(-1)">‹</button><button class="ghost" onclick="bGo(1)">›</button></div></div>
+ <div class="card" style="text-align:center"><svg viewBox="0 0 180 180" width="210" height="210"><circle r="${R}" cx="90" cy="90" fill="none" stroke="#eadfd8" stroke-width="22"/>${seg}<text x="90" y="86" text-anchor="middle" font-family="Georgia,serif" font-size="21" fill="${left<0&&inc?'#a65f65':'#403735'}">${big}</text><text x="90" y="104" text-anchor="middle" font-size="9" fill="#9a8981">${lbl}</text></svg>
+ <div class="tiny">${inc?`Income ${fmt(inc)} · Spent ${fmt(spent)} · ${Math.round(spent/inc*100)}% used`:'Set your monthly income to see what’s left.'}</div><button class="sec" style="margin-top:10px" onclick="editIncome()">${inc?'Edit income':'Set monthly income'}</button></div>`;
+ if(ent.length)h+='<div class="card"><h3>Where it went</h3>'+ent.map(([c,v])=>`<div class="leg"><span class="dot" style="background:${catCol(c)}"></span><span class="grow">${esc(c)}</span><span class="tiny">${Math.round(v/spent*100)}%</span><b>${fmt(v)}</b></div>`).join('')+'</div>';
+ h+=`<div class="head"><h3>Spending</h3><button class="pill" onclick="editExp()">＋ Log expense</button></div><div class="card">`;
+ if(!rows.length)h+='<div class="sub">Nothing logged this month yet.</div>';
+ let last='';rows.forEach(x=>{if(x.date!==last){last=x.date;const t=rows.filter(y=>y.date===x.date).reduce((s,y)=>s+(+y.amount||0),0);h+=`<div class="dh"><span>${esc(pretty(x.date).toUpperCase())}</span><span>${fmt(t)}</span></div>`}
+  h+=`<div class="row"><span class="dot" style="background:${catCol(x.category)}"></span><div class="grow"><div class="nm" style="font-size:15px">${esc(x.note||x.category)}</div><div class="tiny">${esc(x.category)}${x.time?' · '+ptime(x.time):''}</div></div><b>${fmt(x.amount)}</b><button class="ghost" onclick="editExp('${x.id}')">Edit</button></div>`});
+ return h+'</div>'}
+function bGo(n){const d=new Date(+bM.slice(0,4),+bM.slice(5)-1+n,1);bM=dk(d).slice(0,7);render()}
+function editIncome(){const cur=D.incomes[bM]??D.income;
+ form('Monthly income',[{id:'v',t:'number',l:'Income for this month (₹)',v:cur||'',p:'e.g. 30000'},{id:'all',t:'check',l:'Use this for every month (unless I change a month)',v:!(bM in D.incomes)}],r=>{
+  const v=r.v||0;if(r.all){D.income=v;delete D.incomes[bM]}else D.incomes[bM]=v;persist();render()})}
+function editExp(id){const x=D.expenses.find(e=>e.id===id)||{date:today(),time:tk(new Date()),category:D.cats[0]};
+ form(id?'Edit expense':'Log expense',[{id:'amount',t:'number',l:'Amount (₹)',v:x.amount,p:'0'},{id:'note',l:'Note',v:x.note,p:'Coffee with Aisha, groceries…'},{id:'category',t:'select',l:'Category',v:x.category,o:[...D.cats,['__new','＋ New category…']]},{id:'date',t:'date',l:'Date',v:x.date},{id:'time',t:'time',l:'Time',v:x.time}],r=>{
+  if(!(r.amount>0)){toast('Add an amount');return false}
+  if(r.category==='__new'){const n=(prompt('New category name')||'').trim();if(!n)return false;r.category=n;if(!D.cats.includes(n))D.cats.push(n)}
+  r.date=r.date||today();const e=D.expenses.find(y=>y.id===id);if(e)Object.assign(e,r);else D.expenses.push({id:uid('exp'),...r});
+  bM=r.date.slice(0,7);persist();render();toast('Saved ✧')},id&&(()=>{D.expenses=D.expenses.filter(e=>e.id!==id);persist();render()}))}
 
-function toggleTask(btn){const id=rowId(btn),t=data.tasks.find(x=>x.id===id);if(t){t.done=!t.done;touch(t)}else{let d=(data.completed[today()]||[]).filter(x=>typeof x==='string');const i=+id.split('-').pop();data.completed[today()]=sugDone(id)?d.filter(x=>x!==id&&x!==i):[...d,id]}save();refreshAll();scheduleSync()}
-function touch(t){t.dirty=true;t.updatedAt=Date.now()}
+/* ---------- journal ---------- */
+const MOODS=['😔','😕','😐','🙂','🥰'];
+function jsave(k,v){D.journal[jD]={...D.journal[jD],[k]:v};persist()}
+function jGo(n){const d=dparse(jD);d.setDate(d.getDate()+n);jD=dk(d);render()}
+function journalView(){const e=D.journal[jD]||{};
+ const past=Object.keys(D.journal).filter(k=>k!==jD&&(D.journal[k].text||D.journal[k].grat||D.journal[k].mood!=null)).sort().reverse().slice(0,30);
+ return`<div class="head"><div><div class="eyebrow">DEAR DIARY</div><h2>${esc(pretty(jD))}</h2></div><div><button class="ghost" onclick="jGo(-1)">‹</button><button class="ghost" onclick="jD=today();render()">Today</button><button class="ghost" onclick="jGo(1)">›</button></div></div>
+ <div class="card"><label>HOW ARE YOU FEELING?</label><div class="mood">${MOODS.map((m,i)=>`<button class="${e.mood===i?'on':''}" onclick="jsave('mood',${e.mood===i?'null':i});render()">${m}</button>`).join('')}</div>
+ <label>WHAT’S ON YOUR MIND?</label><textarea rows="9" oninput="jsave('text',this.value)" placeholder="Write freely — this page is only yours…">${esc(e.text)}</textarea>
+ <label>GRATEFUL FOR</label><input value="${esc(e.grat)}" oninput="jsave('grat',this.value)" placeholder="Three small things…"><div class="tiny">Saved automatically on this device.</div></div>
+ ${past.length?'<div class="head"><h3>Past pages</h3></div><div class="card">'+past.map(k=>{const p=D.journal[k];return`<div class="row" onclick="jD='${k}';render();scrollTo(0,0)" style="cursor:pointer"><span style="font-size:22px">${p.mood!=null?MOODS[p.mood]:'·'}</span><div class="grow"><div class="eyebrow">${esc(pretty(k).toUpperCase())}</div><div class="tiny">${esc((p.text||p.grat||'').slice(0,90))}</div></div></div>`}).join('')+'</div>':''}`}
 
-/* ---------- Task form ---------- */
-function fillGoalSelect(sel){$('taskGoal').innerHTML='<option value="">— Not linked to a dream —</option>'+data.goals.map(g=>`<option value="${esc(g.id)}">${esc(g.title)}</option>`).join('');$('taskGoal').value=sel||''}
-function openTaskForm(id=null,preset={}){editingTaskId=id;editingSuggestion=preset.suggestion||null;const t=id?data.tasks.find(x=>x.id===id):(preset.suggestion||null);$('taskModalTitle').textContent=id?'Edit your task':editingSuggestion?'Make this task yours':'Add a task';$('taskTitle').value=t?.title||'';$('taskDate').value=t?.date||preset.date||today();const allDay=!!t&&!t.time&&!!id;$('taskAllDay').checked=allDay;$('taskTime').value=t?.time||'09:00';$('taskTime').disabled=allDay;$('taskDuration').value=t?.mins||30;fillGoalSelect(t?.goalId||preset.goalId);const g=data.goals.find(x=>x.id===(t?.goalId||preset.goalId));$('taskArea').value=t?.area||g?.area||'Personal';if(!$('taskArea').value)$('taskArea').value='Personal';$('taskNotes').value=t?.notes||'';$('taskDeleteBtn').style.display=id?'block':'none';$('taskModal').style.display='block';setTimeout(()=>$('taskTitle').focus(),50)}
-function editTask(btn){const id=rowId(btn),t=data.tasks.find(x=>x.id===id);if(t)openTaskForm(id);else{const s=todayPlan.find(x=>x.id===id);if(s)openTaskForm(null,{suggestion:s})}}
-function toggleAllDay(){$('taskTime').disabled=$('taskAllDay').checked}
-function goalPicked(){const g=data.goals.find(x=>x.id===$('taskGoal').value);if(g&&$('taskArea').value==='Personal')$('taskArea').value=g.area}
-function closeTaskForm(){$('taskModal').style.display='none';editingTaskId=null;editingSuggestion=null}
-function saveTask(){const title=$('taskTitle').value.trim();if(!title){toast('Add a task name first');return}const old=data.tasks.find(x=>x.id===editingTaskId);const fields={title,date:$('taskDate').value||today(),time:$('taskAllDay').checked?'':($('taskTime').value||''),mins:Math.max(5,+$('taskDuration').value||30),area:$('taskArea').value,goalId:$('taskGoal').value||null,notes:$('taskNotes').value.trim(),custom:true};if(old){Object.assign(old,fields);touch(old)}else{const t={id:uid('task'),googleEventId:null,done:editingSuggestion?sugDone(editingSuggestion.id):false,...fields};touch(t);data.tasks.push(t);if(editingSuggestion){const h=data.hiddenSuggestions[today()]=data.hiddenSuggestions[today()]||[];h.push(editingSuggestion.id)}}save();closeTaskForm();refreshAll();toast('Task saved ✧');scheduleSync()}
-function deleteTaskById(id){const t=data.tasks.find(x=>x.id===id);if(!t)return;if(t.googleEventId&&!data.deletedCalendarIds.includes(t.googleEventId))data.deletedCalendarIds.push(t.googleEventId);data.tasks=data.tasks.filter(x=>x.id!==id);save();refreshAll();scheduleSync()}
-function removeTask(btn){const id=rowId(btn),t=data.tasks.find(x=>x.id===id);if(t){if(!confirm(t.googleEventId?'Delete this task? It will also be removed from Google Calendar.':'Delete this task?'))return;deleteTaskById(id);toast('Task removed')}else{const h=data.hiddenSuggestions[today()]=data.hiddenSuggestions[today()]||[];h.push(id);save();refreshAll();toast('Hidden for today')}}
-function deleteFromModal(){const t=data.tasks.find(x=>x.id===editingTaskId);if(!t)return;if(!confirm(t.googleEventId?'Delete this task? It will also be removed from Google Calendar.':'Delete this task?'))return;const id=editingTaskId;closeTaskForm();deleteTaskById(id);toast('Task removed')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('taskModal').style.display==='block')closeTaskForm()});
-$('taskModal').addEventListener('click',e=>{if(e.target.id==='taskModal')closeTaskForm()});
+/* ---------- settings ---------- */
+function setView(){const on=ok(),was=D.gcal.on,last=D.gcal.lastSync?new Date(D.gcal.lastSync).toLocaleString():'';
+ const msg=busy?'Syncing…':on?'Connected — syncs automatically.'+(last?' Last sync '+last+'.':''):was?'Session expired (Google lasts ~1 hour). Tap Reconnect.':D.googleClientId?'Client ID saved. Tap Connect.':'Add your Google OAuth Client ID to start.';
+ return`${head('MAKE IT YOURS','Settings')}<div class="card"><h3>Google Calendar · two-way</h3><p class="sub">Your calendar tasks become Google events, and Google events appear here. Edits, ticks and deletions flow both ways.</p><div class="sub" style="background:#f4ebe6;padding:10px;border-radius:12px">${esc(msg)}${D.gcal.lastError?' Issue: '+esc(D.gcal.lastError):''}</div>
+ <button class="primary" ${on?'disabled':''} onclick="connect()">${on?'Connected ✓':was?'Reconnect Google Calendar':'Connect Google Calendar'}</button><button class="sec" style="width:100%;margin-top:8px" onclick="sync()">Sync now ↻</button>${on||was?'<button class="ghost danger" onclick="disconnect()">Disconnect</button>':''}
+ <details style="margin-top:12px"><summary class="tiny">Google Client ID setup</summary><label style="display:block;margin-top:10px">OAUTH WEB CLIENT ID</label><input id="cid" value="${esc(D.googleClientId||'')}" placeholder="xxxx.apps.googleusercontent.com"><button class="sec" style="width:100%" onclick="saveCid()">Save Client ID</button>
+ <p class="tiny">Google Cloud Console → enable Calendar API → OAuth consent screen (add yourself as test user) → Credentials → OAuth client ID (Web). Add <b>${esc(location.origin)}</b> as an authorised JavaScript origin.</p></details></div>
+ <div class="card"><h3>Your data</h3><p class="sub">Everything is stored in this browser on this device.</p><button class="sec" onclick="exportData()">Export backup</button> <button class="sec" onclick="$('imp').click()">Import backup</button><input id="imp" type="file" accept="application/json" hidden onchange="importData(event)"> <button class="sec danger" onclick="resetAll()">Reset</button></div>`}
+function saveCid(){const v=$('cid').value.trim();if(v&&!/\.apps\.googleusercontent\.com$/.test(v)){toast('That doesn’t look like a Client ID');return}D.googleClientId=v;tc=null;persist();toast('Saved');render()}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));a.download='soft-edit-backup.json';a.click()}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||Array.isArray(o))throw 0;localStorage.setItem(KEY,JSON.stringify(o));location.reload()}catch{toast('That backup could not be read')}};r.readAsText(f)}
+function resetAll(){if(confirm('Erase all goals, tasks, expenses and journal entries on this device?')){localStorage.removeItem(KEY);localStorage.removeItem('dreamlife-v1');localStorage.removeItem(GT);location.reload()}}
 
-/* ---------- Goals ---------- */
-function renderPillars(){$('pillars').innerHTML=areas.map(a=>`<div class="goal ${a.cls}"><div class="emoji">${a.emoji}</div><h3>${a.name}</h3><p>${a.desc}</p></div>`).join('')}
-function addGoal(){const title=$('goalTitle').value.trim(),action=$('goalAction').value.trim();if(!title){toast('Give your dream a name first');return}data.goals.push({id:uid('goal'),title,area:$('goalArea').value,date:$('goalDate').value,action});save();$('goalTitle').value='';$('goalAction').value='';$('goalDate').value='';renderGoals();toast('A new dream planted ✧')}
-function renderGoals(){const t=today();$('goalList').innerHTML=data.goals.length?data.goals.map(g=>{const linked=data.tasks.filter(x=>x.goalId===g.id).sort(byTime),done=linked.filter(x=>x.done).length,pct=linked.length?Math.round(done/linked.length*100):0;const candidates=data.tasks.filter(x=>x.goalId!==g.id&&x.date>=t).sort(byTime).slice(0,40);
-return `<div class="goalcard" data-goal="${esc(g.id)}"><div class="goalhead"><div style="min-width:0"><div class="tag">${esc((g.area||'').toUpperCase())}</div><h3 style="font:normal 17px Georgia,serif;margin:5px 0">${esc(g.title)}</h3><div class="tiny">${g.date?'Aiming for '+esc(prettyDate(g.date)):'No target date'}${g.action?' · Next: '+esc(g.action):''}</div></div><button class="mutedbtn" onclick="removeGoal('${esc(g.id)}')">Remove</button></div>
-${linked.length?`<div class="minibar"><span style="width:${pct}%"></span></div><div class="tiny">${done} of ${linked.length} tasks done</div><div class="goaltasks">${linked.map(x=>taskRow(x,{showDate:true,goalView:true})).join('')}</div>`:'<p class="tiny" style="margin:8px 0 0">No tasks linked yet.</p>'}
-<div class="row2" style="margin-top:10px;align-items:center"><button class="secondary" style="flex:none" onclick="newTaskForGoal('${esc(g.id)}')">＋ New task</button>${candidates.length?`<select style="margin:0;padding:9px" onchange="linkTask('${esc(g.id)}',this.value)"><option value="">Add one of my tasks…</option>${candidates.map(x=>`<option value="${esc(x.id)}">${esc(prettyDate(x.date)+' — '+x.title)}</option>`).join('')}</select>`:''}</div></div>`}).join(''):'<p class="sub">Your dreams will gather here. Start with one that matters.</p>'}
-function newTaskForGoal(goalId){openTaskForm(null,{goalId})}
-function linkTask(goalId,taskId){const t=data.tasks.find(x=>x.id===taskId),g=data.goals.find(x=>x.id===goalId);if(!t||!g)return;t.goalId=goalId;if(!t.area||t.area==='Personal')t.area=g.area;touch(t);save();renderGoals();toast('Added to “'+g.title+'”');scheduleSync()}
-function unlinkTask(btn){const t=data.tasks.find(x=>x.id===rowId(btn));if(!t)return;t.goalId=null;touch(t);save();renderGoals();toast('Removed from this dream');scheduleSync()}
-function removeGoal(id){const g=data.goals.find(x=>x.id===id);if(!g||!confirm('Remove “'+g.title+'”? Its tasks will stay on your list.'))return;data.tasks.forEach(t=>{if(t.goalId===id){t.goalId=null;touch(t)}});data.goals=data.goals.filter(x=>x.id!==id);save();renderGoals();refreshAll();scheduleSync()}
+/* ---------- Google Calendar two-way sync ---------- */
+const GT='softedit-gtoken',API='https://www.googleapis.com/calendar/v3/calendars/primary/events',tz=()=>Intl.DateTimeFormat().resolvedOptions().timeZone,enc=encodeURIComponent;
+let gt=null;try{gt=JSON.parse(localStorage.getItem(GT))}catch{}
+const ok=()=>!!(gt&&gt.exp>Date.now()+6e4);let tc=null,busy=false,again=false,st;
+function connect(){if(!D.googleClientId){toast('Add your Client ID first');return}if(!window.google?.accounts){toast('Google is still loading — try again');return}
+ tc=tc||google.accounts.oauth2.initTokenClient({client_id:D.googleClientId,scope:'https://www.googleapis.com/auth/calendar.events',callback:r=>{if(r.error){toast('Not authorised');return}gt={tok:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1e3};localStorage.setItem(GT,JSON.stringify(gt));D.gcal.on=true;D.gcal.lastError='';persist();toast('Connected ✧');sync()},error_callback:()=>toast('Sign-in was closed')});
+ tc.requestAccessToken({prompt:D.gcal.on?'':'consent'})}
+function disconnect(){if(gt&&window.google?.accounts)google.accounts.oauth2.revoke(gt.tok,()=>{});gt=null;localStorage.removeItem(GT);D.gcal.on=false;persist();render();toast('Disconnected')}
+function sched(){if(!ok())return;clearTimeout(st);st=setTimeout(()=>sync(true),2500)}
+async function gc(p='',m='GET',b){const r=await fetch(API+p,{method:m,headers:{Authorization:'Bearer '+gt.tok,...(b?{'Content-Type':'application/json'}:{})},body:b?JSON.stringify(b):undefined});
+ if(r.status===401){gt=null;localStorage.removeItem(GT);throw Object.assign(new Error('Google session expired — tap Reconnect'),{s:401})}
+ if(!r.ok)throw Object.assign(new Error('Google error '+r.status),{s:r.status});return r.status===204?{}:r.json()}
+function evBody(t,ins){const n=ins?{}:{date:null,dateTime:null,timeZone:null};let s,e;
+ if(t.time){const a=new Date(t.date+'T'+t.time),b=new Date(+a+(t.mins||30)*6e4);s={...n,dateTime:t.date+'T'+t.time+':00',timeZone:tz()};e={...n,dateTime:dk(b)+'T'+tk(b)+':00',timeZone:tz()}}
+ else{const d=dparse(t.date);d.setDate(d.getDate()+1);s={...n,date:t.date};e={...n,date:dk(d)}}
+ return{summary:t.title,description:t.notes||'',start:s,end:e,extendedProperties:{private:{softEditTask:'true',softEditTaskId:t.id,softEditDone:t.done?'true':'false',softEditGoalId:t.goalId||''}}}}
+function apply(t,ev){t.title=ev.summary||'(No title)';t.notes=ev.description||'';
+ if(ev.start?.dateTime){const s=new Date(ev.start.dateTime),e=new Date(ev.end?.dateTime||+s+18e5);t.date=dk(s);t.time=tk(s);t.mins=Math.max(5,Math.round((e-s)/6e4))}else if(ev.start?.date){t.date=ev.start.date;t.time='';t.mins=t.mins||30}
+ const p=ev.extendedProperties?.private||{};if(p.softEditDone)t.done=p.softEditDone==='true';if('softEditGoalId'in p)t.goalId=D.goals.some(g=>g.id===p.softEditGoalId)?p.softEditGoalId:null;
+ t.googleEventId=ev.id;t.remoteUpdated=ev.updated;t.dirty=false}
+async function push(t,patch){const stamp=t.updatedAt,r=patch?await gc('/'+enc(t.googleEventId),'PATCH',evBody(t,false)):await gc('','POST',evBody(t,true));t.googleEventId=r.id;t.remoteUpdated=r.updated;if(t.updatedAt===stamp)t.dirty=false}
+async function sync(q){if(!ok()){if(!q)toast('Connect Google Calendar first');return}if(busy){again=true;return}busy=true;let bad=0;
+ try{
+  for(const id of[...D.deletedCalendarIds]){try{await gc('/'+enc(id),'DELETE')}catch(e){if(e.s===401)throw e;if(e.s!==404&&e.s!==410){bad++;continue}}D.deletedCalendarIds=D.deletedCalendarIds.filter(x=>x!==id)}
+  const lo=new Date(Date.now()-30*864e5),hi=new Date(Date.now()+365*864e5),evs=[];let pt='';
+  do{const p=new URLSearchParams({singleEvents:'true',showDeleted:'true',maxResults:'2500',timeMin:lo.toISOString(),timeMax:hi.toISOString()});if(pt)p.set('pageToken',pt);const r=await gc('?'+p);evs.push(...(r.items||[]));pt=r.nextPageToken||''}while(pt&&evs.length<1e4);
+  const by=new Map(evs.map(e=>[e.id,e])),gone=new Set();
+  for(const t of D.tasks){if(!t.googleEventId)continue;let ev=by.get(t.googleEventId);
+   if(!ev){if(!t.dirty&&!(t.date>=dk(lo)&&t.date<=dk(hi)))continue;try{ev=await gc('/'+enc(t.googleEventId))}catch(e){if(e.s===401)throw e;if(e.s===404||e.s===410)gone.add(t.id);else bad++;continue}}
+   if(ev.status==='cancelled'){gone.add(t.id);continue}
+   const rc=ev.updated!==t.remoteUpdated;
+   if(t.dirty&&(!rc||(t.updatedAt||0)>=Date.parse(ev.updated))){try{await push(t,true)}catch(e){if(e.s===401)throw e;bad++}}else if(rc)apply(t,ev)}
+  D.tasks=D.tasks.filter(t=>!gone.has(t.id));
+  const linked=new Set(D.tasks.map(t=>t.googleEventId).filter(Boolean));
+  for(const ev of evs){if(ev.status==='cancelled'||!ev.start||linked.has(ev.id)||D.deletedCalendarIds.includes(ev.id))continue;const p=ev.extendedProperties?.private||{},loc=p.softEditTaskId&&D.tasks.find(t=>t.id===p.softEditTaskId);
+   if(loc){if(!loc.googleEventId){loc.googleEventId=ev.id;if(loc.dirty)loc.remoteUpdated=ev.updated;else apply(loc,ev)}continue}
+   const t={id:p.softEditTaskId||'gcal-'+ev.id,mins:30,done:false,goalId:null};apply(t,ev);D.tasks.push(t);linked.add(ev.id)}
+  for(const t of D.tasks)if(!t.googleEventId&&t.date)try{await push(t,false)}catch(e){if(e.s===401)throw e;bad++}
+  D.gcal.lastSync=Date.now();D.gcal.lastError=bad?bad+' item(s) could not sync':'';persist();if(!q)toast(bad?'Synced, with '+bad+' issue(s)':'Calendar synced ✧')
+ }catch(e){console.error(e);D.gcal.lastError=e.message;persist();if(!q||e.s===401)toast(e.message)}
+ finally{busy=false;if(T!=='journal')render();if(again){again=false;setTimeout(()=>sync(true),500)}}}
+setInterval(()=>{if(ok()&&!document.hidden)sync(true)},4*60e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ok()&&Date.now()-(D.gcal.lastSync||0)>6e4)sync(true)});
+window.addEventListener('storage',e=>{if(e.key===KEY&&T!=='journal'){D=load();render()}});
 
-/* ---------- Journal & settings ---------- */
-function renderWeek(){let labels=['Research & PhD applications','Career & financial foundations','Movement & strength','Learning & reflection','Relationships & spirituality','Joy, hobbies & travel'];$('weekList').innerHTML=labels.map((x,i)=>`<div class="goalrow"><div><div class="tag">A LITTLE INTENTION ${i+1}</div><h3 style="font:normal 16px Georgia,serif;margin-top:5px">${x}</h3></div><span class="tiny">Make space</span></div>`).join('');$('proud').value=data.reflections.proud||'';$('nextWeek').value=data.reflections.nextWeek||''}
-function saveReflection(){data.reflections={proud:$('proud').value,nextWeek:$('nextWeek').value};save();toast('Your note is saved')}
-function saveSettings(){data.settings={available:$('available').value,style:$('style').value};save();refreshAll()}
-
-/* ---------- Google Calendar two-way sync (runs in this browser) ---------- */
-const GTOKEN_KEY='softedit-gtoken',GSCOPE='https://www.googleapis.com/auth/calendar.events',GAPI='https://www.googleapis.com/calendar/v3/calendars/primary/events';
-let gtoken=null;try{gtoken=JSON.parse(localStorage.getItem(GTOKEN_KEY)||'null')}catch{}
-let tokenClient=null,syncing=false,syncQueued=false,syncTimer=null;
-const tokenValid=()=>!!(gtoken&&gtoken.expires_at>Date.now()+60000);
-function clearToken(){gtoken=null;localStorage.removeItem(GTOKEN_KEY)}
-function saveClientId(){const v=$('googleClientId').value.trim();if(v&&!/\.apps\.googleusercontent\.com$/.test(v)){toast('That does not look like a Google Client ID');return}data.googleClientId=v;tokenClient=null;save();toast(v?'Client ID saved on this device':'Client ID cleared');updateCalendarStatus()}
-function updateCalendarStatus(){const ok=tokenValid(),was=!!data.gcal.connected,last=data.gcal.lastSync?new Date(data.gcal.lastSync).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):null;let dot='',msg;
-if(syncing){dot='busy';msg='Syncing with Google Calendar…'}
-else if(ok){dot='on';msg='Connected and syncing automatically.'+(last?' Last synced '+last+'.':'')}
-else if(was&&data.googleClientId){msg='Google sessions last about an hour. Tap Reconnect to resume syncing.'+(last?' Last synced '+last+'.':'')}
-else if(data.googleClientId){msg='Client ID saved. Tap Connect Google Calendar to authorise access.'}
-else msg='Not connected yet. Add your Google OAuth Client ID below to get started.';
-if(data.gcal.lastError&&!syncing)msg+=' Last issue: '+data.gcal.lastError;
-$('calendarStatus').innerHTML=`<span class="syncdot ${dot}"></span>${esc(msg)}`;$('connectBtn').textContent=ok?'Google Calendar connected ✓':(was?'Reconnect Google Calendar':'Connect Google Calendar');$('connectBtn').disabled=ok;$('syncBtn').disabled=syncing||!data.googleClientId;$('syncBtn').textContent=syncing?'Syncing…':'Sync now ↻';$('disconnectBtn').style.display=(ok||was)?'inline-block':'none';$('originHint').textContent=location.origin}
-function getTokenClient(){if(tokenClient)return tokenClient;if(!window.google?.accounts?.oauth2)return null;tokenClient=google.accounts.oauth2.initTokenClient({client_id:data.googleClientId,scope:GSCOPE,callback:resp=>{if(resp.error){toast('Google authorisation was not completed');return}gtoken={access_token:resp.access_token,expires_at:Date.now()+(+resp.expires_in||3600)*1000};localStorage.setItem(GTOKEN_KEY,JSON.stringify(gtoken));data.gcal.connected=true;data.gcal.lastError='';save();updateCalendarStatus();toast('Google Calendar connected');syncCalendar()},error_callback:err=>{toast(err?.type==='popup_closed'?'Google sign-in was closed':'Google sign-in could not open. Allow pop-ups and try again.')}});return tokenClient}
-function connectGoogle(){if(!data.googleClientId){toast('Add your Google OAuth Client ID first');document.querySelector('#settings details').open=true;return}const c=getTokenClient();if(!c){toast('Google sign-in is still loading. Try again in a moment.');return}c.requestAccessToken({prompt:data.gcal.connected?'':'consent'})}
-function syncNow(){if(tokenValid())syncCalendar();else connectGoogle()}
-function disconnectGoogle(){if(gtoken&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(gtoken.access_token,()=>{});clearToken();data.gcal.connected=false;data.gcal.lastError='';save();updateCalendarStatus();toast('Google Calendar disconnected')}
-function scheduleSync(){if(!tokenValid())return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncCalendar({quiet:true}),2500)}
-
-async function gcall(path,method='GET',body){const r=await fetch(GAPI+path,{method,headers:{Authorization:'Bearer '+gtoken.access_token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});if(r.status===401){clearToken();const e=new Error('Google session expired. Tap Reconnect to continue syncing.');e.status=401;throw e}if(!r.ok){let detail='';try{detail=(await r.json())?.error?.message||''}catch{}const e=new Error('Google Calendar error '+r.status+(detail?': '+detail:''));e.status=r.status;throw e}return r.status===204?{}:r.json()}
-const enc=encodeURIComponent,tz=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
-function eventBody(t,forInsert){const priv={softEditTask:'true',softEditTaskId:t.id,softEditDone:t.done?'true':'false',softEditArea:t.area||'Personal',softEditGoalId:t.goalId||''};let start,end;if(t.time){const s=new Date(t.date+'T'+t.time+':00'),e=new Date(s.getTime()+(+t.mins||30)*60000);start={dateTime:s.toISOString(),timeZone:tz()};end={dateTime:e.toISOString(),timeZone:tz()};if(!forInsert){start.date=null;end.date=null}}else{const[Y,M,D]=t.date.split('-').map(Number);start={date:t.date};end={date:dateKey(new Date(Y,M-1,D+1))};if(!forInsert){start.dateTime=null;end.dateTime=null;start.timeZone=null;end.timeZone=null}}return{summary:t.title,description:t.notes||'',start,end,extendedProperties:{private:priv}}}
-function applyEvent(t,ev){t.title=ev.summary||'(No title)';t.notes=(ev.description||'').replace(/\n*Created in The Soft Edit\s*$/,'');if(ev.start?.dateTime){const s=new Date(ev.start.dateTime),e=new Date(ev.end?.dateTime||s.getTime()+1800000);t.date=dateKey(s);t.time=timeKey(s);t.mins=Math.max(5,Math.round((e-s)/60000))}else if(ev.start?.date){t.date=ev.start.date;t.time='';t.mins=t.mins||30}const p=ev.extendedProperties?.private||{};if(p.softEditDone)t.done=p.softEditDone==='true';if(p.softEditArea)t.area=p.softEditArea;if('softEditGoalId'in p)t.goalId=data.goals.some(g=>g.id===p.softEditGoalId)?p.softEditGoalId:null;t.googleEventId=ev.id;t.remoteUpdated=ev.updated;t.dirty=false}
-async function pushTask(t,ev){const stamp=t.updatedAt;const res=ev?await gcall('/'+enc(t.googleEventId),'PATCH',eventBody(t,false)):await gcall('','POST',eventBody(t,true));t.googleEventId=res.id;t.remoteUpdated=res.updated;if(t.updatedAt===stamp)t.dirty=false}
-
-async function syncCalendar({quiet=false}={}){if(!tokenValid()){if(!quiet)toast('Connect Google Calendar first');updateCalendarStatus();return}if(syncing){syncQueued=true;return}syncing=true;updateCalendarStatus();let problems=0;
-try{
- // 1. Send deletions made in the app.
- for(const id of[...data.deletedCalendarIds]){try{await gcall('/'+enc(id),'DELETE')}catch(e){if(e.status===401)throw e;if(e.status!==404&&e.status!==410){problems++;continue}}data.deletedCalendarIds=data.deletedCalendarIds.filter(x=>x!==id)}
- // 2. Read Google events in the sync window (30 days back, 1 year ahead).
- const minD=new Date(Date.now()-30*864e5),maxD=new Date(Date.now()+365*864e5);let events=[],pageToken='';
- do{const q=new URLSearchParams({singleEvents:'true',showDeleted:'true',maxResults:'2500',timeMin:minD.toISOString(),timeMax:maxD.toISOString()});if(pageToken)q.set('pageToken',pageToken);const res=await gcall('?'+q);events.push(...(res.items||[]));pageToken=res.nextPageToken||''}while(pageToken&&events.length<10000);
- const byId=new Map(events.map(e=>[e.id,e])),inWindow=d=>{const x=new Date(d+'T12:00:00');return x>=minD&&x<=maxD},gone=new Set();
- // 3. Reconcile tasks already linked to an event: newest change wins.
- for(const t of[...data.tasks]){if(!t.googleEventId)continue;let ev=byId.get(t.googleEventId);
-  if(!ev){if(!t.dirty&&!inWindow(t.date))continue;try{ev=await gcall('/'+enc(t.googleEventId))}catch(e){if(e.status===401)throw e;if(e.status===404||e.status===410)gone.add(t.id);else problems++;continue}}
-  if(ev.status==='cancelled'){gone.add(t.id);continue}
-  const remoteChanged=ev.updated!==t.remoteUpdated;
-  if(t.dirty&&(!remoteChanged||(t.updatedAt||0)>=Date.parse(ev.updated))){try{await pushTask(t,ev)}catch(e){if(e.status===401)throw e;problems++;if(e.status===403||e.status===400){t.dirty=false;t.remoteUpdated=null}}}
-  else if(remoteChanged)applyEvent(t,ev)}
- data.tasks=data.tasks.filter(t=>!gone.has(t.id));
- // 4. Bring in events created in Google (or by this app on another device).
- const linked=new Set(data.tasks.map(t=>t.googleEventId).filter(Boolean));
- for(const ev of events){if(ev.status==='cancelled'||!ev.start||linked.has(ev.id)||data.deletedCalendarIds.includes(ev.id))continue;const p=ev.extendedProperties?.private||{},local=p.softEditTaskId&&data.tasks.find(t=>t.id===p.softEditTaskId);
-  if(local){if(!local.googleEventId){local.googleEventId=ev.id;if(local.dirty)local.remoteUpdated=ev.updated;else applyEvent(local,ev);linked.add(ev.id)}continue}
-  const t={id:p.softEditTaskId||('gcal-'+ev.id),custom:true,fromGoogle:!p.softEditTaskId,area:'Personal',mins:30,done:false,goalId:null};applyEvent(t,ev);data.tasks.push(t);linked.add(ev.id)}
- // 5. Create events for new tasks made in the app.
- for(const t of data.tasks){if(t.googleEventId||!t.date)continue;try{await pushTask(t,null)}catch(e){if(e.status===401)throw e;problems++}}
- data.gcal.lastSync=Date.now();data.gcal.lastError=problems?problems+' item(s) could not be synced':'';save();refreshAll();
- if(!quiet)toast(problems?'Synced, but '+problems+' item(s) could not be updated':'Calendar sync complete ✧');
-}catch(e){console.error(e);data.gcal.lastError=e.message;save();refreshAll();if(!quiet||e.status===401)toast(e.message||'Calendar sync failed')}
-finally{syncing=false;updateCalendarStatus();if(syncQueued){syncQueued=false;setTimeout(()=>syncCalendar({quiet:true}),500)}}}
-setInterval(()=>{if(tokenValid()&&!document.hidden)syncCalendar({quiet:true});else updateCalendarStatus()},4*60*1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tokenValid()&&Date.now()-(data.gcal.lastSync||0)>60000)syncCalendar({quiet:true})});
-
-/* ---------- Backup ---------- */
-function exportData(){let b=new Blob([JSON.stringify(loadData(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='the-soft-edit-backup.json';a.click();URL.revokeObjectURL(a.href)}function importData(){$('importFile').click()}function handleImport(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{saveData(JSON.parse(r.result));location.reload()}catch{toast('That backup file could not be read')}};r.readAsText(f)}function resetAll(){if(confirm('Erase goals, tasks, expenses, check-ins and reflections on this device?')){localStorage.removeItem('dreamlife-v1');localStorage.removeItem('dreamlife-v2');clearToken();location.reload()}}
-
-/* ---------- Start ---------- */
-$('date').innerHTML=new Date().toLocaleDateString(undefined,{weekday:'long'})+'<br>'+new Date().toLocaleDateString(undefined,{day:'numeric',month:'long'});$('available').value=data.settings.available;$('style').value=data.settings.style;$('googleClientId').value=data.googleClientId||'';
-data.tasks.forEach(t=>{t.custom=true;if(!t.id)t.id=uid('task')});save();
-renderPillars();refreshAll();updateCalendarStatus();if(location.hash&&location.hash!=='#home')tab(location.hash.slice(1));
-if(tokenValid())syncCalendar({quiet:true});
-registerSW();
+/* ---------- shell ---------- */
+const TABS=[['goals','♡','Goals',goalsView],['calendar','▦','Calendar',calView],['budget','＄','Budget',budView],['journal','✎','Journal',journalView],['settings','⚙','Settings',setView]];
+function render(){const t=TABS.find(x=>x[0]===T)||TABS[0];$('app').innerHTML=t[3]();$('nav').innerHTML=TABS.map(x=>`<button class="${x[0]===T?'on':''}" onclick="go('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join('')}
+function go(t){T=t;history.replaceState(null,'','#'+t);render();scrollTo(0,0)}
+$('date').innerHTML=new Date().toLocaleDateString(undefined,{weekday:'long'})+'<br>'+new Date().toLocaleDateString(undefined,{day:'numeric',month:'long'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h))T=h;else if(h==='week')T='journal';
+persist();render();if(ok())sync(true);
 </script></body></html>
